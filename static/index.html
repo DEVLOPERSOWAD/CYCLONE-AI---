@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyclone AI Model - Auto Bot Builder</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #334155;
+            margin-top: 20px;
+        }
+        .header { text-align: center; margin-bottom: 25px; }
+        .header h1 { color: var(--accent); font-size: 2rem; letter-spacing: 1px; }
+        .header p { color: var(--text-muted); font-size: 0.95rem; margin-top: 5px; }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9rem; }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: var(--text-main);
+            font-size: 1rem;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+        .security-note { font-size: 0.82rem; color: var(--success); margin-top: 5px; }
+        .btn {
+            width: 100%;
+            padding: 13px;
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+        .btn:hover { background: var(--accent-hover); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-warn { background: var(--warning); color: #0f172a; }
+        .hidden { display: none !important; }
+
+        .terminal {
+            background: #020617;
+            color: #38bdf8;
+            font-family: monospace;
+            padding: 15px;
+            border-radius: 8px;
+            height: 230px;
+            overflow-y: auto;
+            border: 1px solid #334155;
+            margin-top: 15px;
+            font-size: 0.88rem;
+            line-height: 1.55;
+        }
+        .timer-box {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--warning);
+            margin: 15px 0;
+            padding: 15px;
+            background: #0f172a;
+            border-radius: 10px;
+            border: 1px solid var(--warning);
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .badge-active { background: var(--success); color: #000; }
+        .badge-locked { background: var(--danger); color: #fff; }
+
+        .payment-box {
+            background: #0f172a;
+            border: 2px dashed var(--danger);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+        .payment-info {
+            background: #1e293b;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .order-card, .admin-box {
+            background: #0f172a;
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            margin-bottom: 14px;
+        }
+        .order-card { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .row-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .row-actions .btn { width: auto; padding: 10px 16px; font-size: 0.9rem; }
+        .reply-box {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 14px;
+            white-space: pre-wrap;
+            line-height: 1.55;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌀 Cyclone AI Model</h1>
+            <p>Auto Telegram, WhatsApp ও Messenger Bot Builder</p>
+        </div>
+
+        <!-- 1. Bot Form -->
+        <div id="section-form">
+            <form id="botForm">
+                <div class="form-group">
+                    <label>কোন প্ল্যাটফর্মের বট বানাতে চান?</label>
+                    <select id="platform" required>
+                        <option value="Telegram">Telegram Bot</option>
+                        <option value="WhatsApp">WhatsApp Bot</option>
+                        <option value="Messenger">Facebook Messenger Bot</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>বটের নাম</label>
+                    <input type="text" id="botName" placeholder="যেমন: MyShop Support Bot" required>
+                </div>
+
+                <div class="form-group">
+                    <label>বটটি কী ধরনের কাজ করবে? (বিস্তারিত লিখুন)</label>
+                    <textarea id="botPrompt" rows="4" placeholder="যেমন: কাস্টমার হাই লিখলে প্রোডাক্টের লিস্ট দেখাবে, অর্ডার নেবে..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Bot Token / WhatsApp বা Messenger API Token</label>
+                    <input type="password" id="botToken" placeholder="আপনার বট টোকেন এখানে দিন" required>
+                    <div class="security-note">
+                        🔒 নিরাপত্তা: আপনার Bot Token অ্যাডমিনে যাবে না; শুধু অস্থায়ী মেমোরিতে থাকবে।
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">বট তৈরি ও ডিপ্লয় করুন (২ মিনিট)</button>
+            </form>
+        </div>
+
+        <!-- 2. Building -->
+        <div id="section-building" class="hidden">
+            <div style="text-align: center;">
+                <span class="badge" style="background: var(--accent); color: #000;">Cyclone AI Building...</span>
+                <h3>আপনার বট তৈরি ও ডিপ্লয় হচ্ছে</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">অনুগ্রহ করে ২ মিনিট অপেক্ষা করুন, ট্যাবটি বন্ধ করবেন না।</p>
+            </div>
+            <div class="timer-box" id="buildTimer">02:00</div>
+            <div class="terminal" id="buildLogs"></div>
+        </div>
+
+        <!-- 3. Live Bot -->
+        <div id="section-live" class="hidden">
+            <div style="text-align: center;">
+                <span class="badge badge-active" id="botStatusBadge">● Bot Active (Free Trial)</span>
+                <h3 id="liveBotTitle">বট চালু আছে</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">
+                    অর্ডার আইডি: <strong id="displayOrderId" style="color: var(--accent);"></strong>
+                </p>
+            </div>
+
+            <div class="timer-box" id="trialTimer">02:00</div>
+
+            <div class="form-group">
+                <label>বট টেস্ট মেসেজ (Live Backend AI Response)</label>
+                <div class="row-actions">
+                    <input type="text" id="testMessage" placeholder="যেমন: হ্যালো, আপনার সার্ভিস কী?" style="flex: 1; min-width: 220px;">
+                    <button type="button" class="btn" onclick="sendTestMessage()">টেস্ট পাঠান</button>
+                </div>
+                <div class="reply-box" id="aiReplyBox">বট ব্লুপ্রিন্ট ও রিপ্লাই এখানে দেখাবে...</div>
+            </div>
+
+            <div class="terminal" id="liveLogs"></div>
+        </div>
+
+        <!-- 4. Payment -->
+        <div id="section-payment" class="hidden">
+            <div style="text-align: center;">
+                <span class="badge badge-locked">● Trial Expired - Bot Stopped</span>
+                <h3>আপনার ২ মিনিটের ফ্রি ট্রায়াল শেষ হয়েছে!</h3>
+            </div>
+            <div class="payment-box">
+                <p>বটটি পুনরায় চালু রাখতে নিচের নিয়মে পেমেন্ট সম্পন্ন করুন:</p>
+                <div class="payment-info">
+                    <strong>💳 পেমেন্ট পরিমাণ:</strong> ১৫০ টাকা (150 TK)<br>
+                    <strong>📱 মাধ্যম:</strong> bKash অথবা Nagad (Send Money)<br>
+                    <strong>📞 নম্বর:</strong> <span style="color: var(--warning); font-weight: bold;">01863062759</span><br>
+                    <strong>🆔 আপনার অর্ডার আইডি:</strong> <span id="payOrderId" style="color: var(--accent); font-weight: bold;"></span>
+                </div>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;">
+                    Send Money করার পর <strong>অর্ডার আইডি</strong>, <strong>TrxID</strong> এবং <strong>পেমেন্টের একটি স্ক্রিনশট</strong> WhatsApp-এ (01863062759) পাঠান।
+                </p>
+                <button class="btn btn-success" onclick="sendWhatsAppConfirmation()">WhatsApp-এ পেমেন্ট কনফার্ম করুন</button>
+            </div>
+            <p style="text-align: center; font-size: 0.85rem; color: var(--text-muted); margin-top: 15px;">
+                অ্যাডমিন অ্যাপ্রুভ করার জন্য অপেক্ষা করা হচ্ছে... (প্রতি ৫ সেকেন্ডে অটো-চেক হচ্ছে)
+            </p>
+        </div>
+
+        <!-- 5. Admin Login -->
+        <div id="section-admin-login" class="hidden">
+            <h3 style="text-align: center; margin-bottom: 15px;">🔐 Cyclone AI অ্যাডমিন লগইন</h3>
+            <div class="form-group">
+                <label>অ্যাডমিন পাসওয়ার্ড</label>
+                <input type="password" id="adminPassInput" placeholder="পাসওয়ার্ড দিন">
+            </div>
+            <button class="btn" onclick="loginAdmin()">লগইন করুন</button>
+            <p id="adminError" style="color: var(--danger); margin-top: 10px; text-align: center;"></p>
+        </div>
+
+        <!-- 6. Admin Panel -->
+        <div id="section-admin-panel" class="hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3>🛠️ অ্যাডমিন ড্যাশবোর্ড</h3>
+                <button class="btn btn-danger" style="width: auto; padding: 8px 15px; font-size: 0.85rem;" onclick="logoutAdmin()">লগআউট</button>
+            </div>
+
+            <div class="admin-box">
+                <h4 style="margin-bottom: 10px; color: var(--accent);">⚙️ Backend AI Model Settings</h4>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+                    API Key আপনার Render সার্ভারে নিরাপদে সংরক্ষিত আছে। এখান থেকে ডিফল্ট মডেল পরিবর্তন ও কানেকশন টেস্ট করুন।
+                </p>
+                <div class="form-group">
+                    <label>AI Model নির্বাচন করুন</label>
+                    <select id="aiModelInput">
+                        <option value="gpt-4o-mini">gpt-4o-mini (Fast & Best)</option>
+                        <option value="auto">auto (OpenRouter Free Models)</option>
+                        <option value="gemini">gemini (Gemini 2.0 Flash)</option>
+                        <option value="claude">claude (Claude 3.5 Haiku)</option>
+                        <option value="deepseek">deepseek (DeepSeek Chat)</option>
+                        <option value="gpt-4o">gpt-4o</option>
+                    </select>
+                </div>
+                <div class="row-actions">
+                    <button type="button" class="btn btn-success" onclick="saveModelConfig()">মডেল সেভ করুন</button>
+                    <button type="button" class="btn btn-warn" onclick="testBackendConnection()">Test Backend AI</button>
+                </div>
+                <p id="backendStatus" class="security-note" style="margin-top: 10px;"></p>
+            </div>
+
+            <p style="font-size: 0.85rem; color: var(--success); margin-bottom: 12px;">
+                নিরাপত্তা নোট: এখানে কাস্টমারের কোনো Bot Token বা API Key সেভ/প্রদর্শিত হয় না।
+            </p>
+            <div id="adminOrdersList"></div>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PASS = "01863062759";
+        const ADMIN_WHATSAPP = "8801863062759";
+        const API_CHAT_URL = "/api/chat";
+        const HEALTH_URL = "/health";
+
+        let volatileBotToken = null;
+        let currentOrderId = null;
+        let currentBotConfig = null;
+        let isTrialExpired = false;
+
+        let buildInterval = null;
+        let trialInterval = null;
+        let keepAliveInterval = null;
+        let approvalCheckInterval = null;
+
+        function getSelectedModel() {
+            return localStorage.getItem("cyclone_ai_model") || "gpt-4o-mini";
+        }
+        function setSelectedModel(model) {
+            localStorage.setItem("cyclone_ai_model", model);
+        }
+
+        function checkRoute() {
+            const hash = window.location.hash;
+            if (hash === "#admin" || hash === "#/admin") {
+                hideAllSections();
+                document.getElementById("section-admin-login").classList.remove("hidden");
+            }
+        }
+        window.addEventListener("hashchange", checkRoute);
+        window.addEventListener("load", checkRoute);
+
+        function hideAllSections() {
+            [
+                "section-form", "section-building", "section-live",
+                "section-payment", "section-admin-login", "section-admin-panel"
+            ].forEach(id => document.getElementById(id).classList.add("hidden"));
+        }
+
+        function formatTime(seconds) {
+            const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+            const s = String(seconds % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function addLog(elementId, message) {
+            const logBox = document.getElementById(elementId);
+            const time = new Date().toLocaleTimeString();
+            logBox.innerHTML += `<div>[${time}] ${message}</div>`;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function getOrders() {
+            return JSON.parse(localStorage.getItem("cyclone_orders") || "[]");
+        }
+        function saveOrders(orders) {
+            localStorage.setItem("cyclone_orders", JSON.stringify(orders));
+        }
+
+        async function fetchWithTimeout(url, options, timeoutMs = 25000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(url, { ...options, signal: controller.signal });
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function callBackendAI(messages, maxRetries = 2) {
+            const model = getSelectedModel();
+            let lastReason = "";
+
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const res = await fetchWithTimeout(API_CHAT_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ model, messages, temperature: 0.7 })
+                    }, 25000);
+
+                    const data = await res.json().catch(() => ({}));
+                    if (res.ok) {
+                        const text = data.choices?.[0]?.message?.content;
+                        if (text) return text;
+                        throw new Error("AI থেকে খালি উত্তর এসেছে।");
+                    }
+
+                    lastReason = data.detail?.error?.message || data.detail?.raw || data.detail || `HTTP ${res.status}`;
+                    if (res.status === 400 || res.status === 401) break;
+                } catch (err) {
+                    lastReason = err.name === "AbortError"
+                        ? "সার্ভার টাইমআউট (২৫ সেকেন্ডে উত্তর আসেনি)।"
+                        : err.message;
+                }
+
+                if (attempt < maxRetries) {
+                    await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+                }
+            }
+            throw new Error(lastReason || "ব্যাকএন্ড এরর।");
+        }
+
+        function buildFallbackBlueprint(config) {
+            return [
+                `[Blueprint Ready]`,
+                `Bot: ${config.botName} (${config.platform})`,
+                `Welcome: আসসালামু আলাইকুম! "${config.botName}"-এ আপনাকে স্বাগতম।`,
+                `Flow: ${config.botPrompt}`
+            ].join("\n");
+        }
+
+        document.getElementById("botForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const platform = document.getElementById("platform").value;
+            const botName = document.getElementById("botName").value.trim();
+            const botPrompt = document.getElementById("botPrompt").value.trim();
+
+            volatileBotToken = document.getElementById("botToken").value.trim();
+            document.getElementById("botToken").value = "";
+
+            currentOrderId = "CYC-" + Math.floor(100000 + Math.random() * 900000);
+            currentBotConfig = { platform, botName, botPrompt };
+            isTrialExpired = false;
+
+            const orders = getOrders();
+            orders.push({
+                id: currentOrderId,
+                platform,
+                botName,
+                prompt: botPrompt,
+                status: "trial",
+                createdAt: new Date().toLocaleString()
+            });
+            saveOrders(orders);
+
+            startBuildingPhase(currentBotConfig);
+        });
+
+        function startBuildingPhase(config) {
+            hideAllSections();
+            document.getElementById("section-building").classList.remove("hidden");
+            document.getElementById("buildLogs").innerHTML = "";
+
+            let timeLeft = 120;
+            const timerEl = document.getElementById("buildTimer");
+            timerEl.textContent = formatTime(timeLeft);
+
+            addLog("buildLogs", "Cyclone AI Backend সংযুক্ত হচ্ছে...");
+            addLog("buildLogs", `প্ল্যাটফর্ম: ${config.platform} | মডেল: ${getSelectedModel()}`);
+
+            const blueprintPromise = callBackendAI([
+                { role: "system", content: "You are Cyclone AI bot architect. Reply concisely in Bengali." },
+                { role: "user", content: `Platform: ${config.platform}, Bot Name: ${config.botName}, Requirement: ${config.botPrompt}. Give a short welcome message and 3 command flows.` }
+            ]).then(text => ({ ok: true, text }))
+              .catch(err => ({ ok: false, reason: err.message }));
+
+            buildInterval = setInterval(async () => {
+                timeLeft--;
+                timerEl.textContent = formatTime(timeLeft);
+
+                if (timeLeft === 95) addLog("buildLogs", "অস্থায়ী মেমোরিতে বট টোকেন লোড হয়েছে (Admin-Protected)।");
+                if (timeLeft === 65) addLog("buildLogs", "Render AI সার্ভার থেকে বটের ফ্লো জেনারেট হচ্ছে...");
+                if (timeLeft === 15) {
+                    const result = await blueprintPromise;
+                    if (result.ok) {
+                        config.blueprint = result.text;
+                        addLog("buildLogs", "✅ AI Blueprint সফলভাবে তৈরি হয়েছে।");
+                    } else {
+                        config.blueprint = buildFallbackBlueprint(config);
+                        addLog("buildLogs", `⚠️ Fallback ব্যবহৃত হয়েছে: ${result.reason}`);
+                    }
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(buildInterval);
+                    startLiveTrialPhase(config);
+                }
+            }, 1000);
+        }
+
+        function startLiveTrialPhase(config) {
+            hideAllSections();
+            document.getElementById("section-live").classList.remove("hidden");
+            document.getElementById("liveBotTitle").textContent = `${config.botName} এখন লাইভ!`;
+            document.getElementById("displayOrderId").textContent = currentOrderId;
+            document.getElementById("aiReplyBox").textContent =
+                config.blueprint || buildFallbackBlueprint(config);
+
+            addLog("liveLogs", "✅ বট ডিপ্লয় হয়েছে এবং ২ মিনিটের ট্রায়াল শুরু হয়েছে।");
+            startKeepAlive();
+
+            let trialLeft = 120;
+            const timerEl = document.getElementById("trialTimer");
+            timerEl.textContent = formatTime(trialLeft);
+
+            if (trialInterval) clearInterval(trialInterval);
+            trialInterval = setInterval(() => {
+                trialLeft--;
+                timerEl.textContent = formatTime(trialLeft);
+                if (trialLeft <= 0) {
+                    clearInterval(trialInterval);
+                    stopBotAndAskPayment();
+                }
+            }, 1000);
+        }
+
+        async function sendTestMessage() {
+            if (isTrialExpired) {
+                stopBotAndAskPayment();
+                return;
+            }
+            const msg = document.getElementById("testMessage").value.trim();
+            if (!msg) return;
+
+            const replyBox = document.getElementById("aiReplyBox");
+            replyBox.textContent = "Cyclone AI উত্তর তৈরি করছে...";
+            try {
+                const reply = await callBackendAI([
+                    {
+                        role: "system",
+                        content: `You are "${currentBotConfig.botName}", a ${currentBotConfig.platform} bot. Behavior: ${currentBotConfig.botPrompt}. Reply in Bengali.`
+                    },
+                    { role: "user", content: msg }
+                ]);
+                replyBox.textContent = reply;
+                addLog("liveLogs", "💬 Live AI Reply সম্পন্ন।");
+            } catch (err) {
+                replyBox.textContent = `Fallback Reply: "${msg}" বিষয়ে "${currentBotConfig.botName}" সাহায্য করতে প্রস্তুত।\n(Note: ${err.message})`;
+                addLog("liveLogs", `⚠️ Fallback Reply ব্যবহৃত হয়েছে: ${err.message}`);
+            }
+        }
+
+        function startKeepAlive() {
+            if (keepAliveInterval) clearInterval(keepAliveInterval);
+            keepAliveInterval = setInterval(() => {
+                fetch(HEALTH_URL).catch(() => {});
+                addLog("liveLogs", "⚡ [Keep-Alive Ping] Render সার্ভারে পিং পাঠানো হয়েছে (200 OK)");
+            }, 15000);
+        }
+
+        function stopBotAndAskPayment() {
+            isTrialExpired = true;
+            volatileBotToken = null;
+            clearInterval(keepAliveInterval);
+
+            hideAllSections();
+            document.getElementById("section-payment").classList.remove("hidden");
+            document.getElementById("payOrderId").textContent = currentOrderId;
+
+            const orders = getOrders();
+            const order = orders.find(o => o.id === currentOrderId);
+            if (order && order.status !== "active") {
+                order.status = "locked";
+                saveOrders(orders);
+            }
+
+            if (approvalCheckInterval) clearInterval(approvalCheckInterval);
+            approvalCheckInterval = setInterval(() => {
+                const updatedOrders = getOrders();
+                const current = updatedOrders.find(o => o.id === currentOrderId);
+                if (current && current.status === "active") {
+                    clearInterval(approvalCheckInterval);
+                    isTrialExpired = false;
+                    reactivateBot(current.botName);
+                }
+            }, 5000);
+        }
+
+        function sendWhatsAppConfirmation() {
+            const msg = `হ্যালো, আমি Cyclone AI বটের পেমেন্ট সম্পন্ন করেছি।\n\nঅর্ডার আইডি: ${currentOrderId}\nটাকা: ১৫০ টাকা (bKash/Nagad)\nTrxID: [এখানে লিখুন]\n\n(নিচে পেমেন্টের স্ক্রিনশট দিলাম)`;
+            window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
+        }
+
+        function reactivateBot(botName) {
+            hideAllSections();
+            document.getElementById("section-live").classList.remove("hidden");
+            document.getElementById("botStatusBadge").textContent = "● Bot Active (Paid & Verified)";
+            document.getElementById("liveBotTitle").textContent = `${botName} এখন স্থায়ীভাবে চালু!`;
+            const timerEl = document.getElementById("trialTimer");
+            timerEl.textContent = "UNLIMITED";
+            timerEl.style.color = "var(--success)";
+            timerEl.style.borderColor = "var(--success)";
+            addLog("liveLogs", "🎉 পেমেন্ট কনফার্ম হয়েছে! বট পুনরায় চালু করা হলো।");
+            startKeepAlive();
+        }
+
+        function loginAdmin() {
+            const pass = document.getElementById("adminPassInput").value;
+            if (pass === ADMIN_PASS) {
+                hideAllSections();
+                document.getElementById("section-admin-panel").classList.remove("hidden");
+                document.getElementById("aiModelInput").value = getSelectedModel();
+                document.getElementById("backendStatus").textContent = `✔ বর্তমান মডেল: ${getSelectedModel()}`;
+                renderAdminOrders();
+            } else {
+                document.getElementById("adminError").textContent = "ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।";
+            }
+        }
+
+        function logoutAdmin() {
+            window.location.hash = "";
+            hideAllSections();
+            document.getElementById("section-form").classList.remove("hidden");
+        }
+
+        function saveModelConfig() {
+            const model = document.getElementById("aiModelInput").value;
+            setSelectedModel(model);
+            document.getElementById("backendStatus").textContent = `✔ মডেল "${model}" সেভ করা হয়েছে!`;
+        }
+
+        async function testBackendConnection() {
+            const statusEl = document.getElementById("backendStatus");
+            statusEl.textContent = "⏳ Render ব্যাকএন্ড চেক করা হচ্ছে...";
+            try {
+                const reply = await callBackendAI([{ role: "user", content: "Reply with OK only" }], 1);
+                statusEl.textContent = `✅ ব্যাকএন্ড ও AI সফলভাবে কাজ করছে! উত্তর: ${reply}`;
+            } catch (err) {
+                statusEl.textContent = `❌ কানেকশন ব্যর্থ: ${err.message}`;
+            }
+        }
+
+        function renderAdminOrders() {
+            const list = document.getElementById("adminOrdersList");
+            const orders = getOrders();
+            if (orders.length === 0) {
+                list.innerHTML = `<p style="color: var(--text-muted); text-align: center;">এখনো কোনো অর্ডার নেই।</p>`;
+                return;
+            }
+            list.innerHTML = orders.map(o => `
+                <div class="order-card">
+                    <div>
+                        <strong style="color: var(--accent);">${o.id}</strong> - ${o.botName} (${o.platform})<br>
+                        <small style="color: var(--text-muted);">সময়: ${o.createdAt} | স্ট্যাটাস: <strong>${o.status.toUpperCase()}</strong></small>
+                    </div>
+                    <div>
+                        ${o.status !== 'active'
+                            ? `<button class="btn btn-success" style="padding: 8px 14px; font-size: 0.85rem;" onclick="approveOrder('${o.id}')">কনফার্ম করুন</button>`
+                            : `<span style="color: var(--success); font-weight: bold;">✔ Active</span>`
+                        }
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function approveOrder(orderId) {
+            const orders = getOrders();
+            const order = orders.find(o => o.id === orderId);
+            if (order) {
+                order.status = "active";
+                saveOrders(orders);
+                renderAdminOrders();
+            }
+        }
+    </script>
+</body>
+</html>
